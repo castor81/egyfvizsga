@@ -1,6 +1,6 @@
 # EGYF vizsga – online tesztfelület
 
-Egyéni gyalogos szakasz szintű (EGYF) írásbeli teszt. Next.js (App Router) + Supabase (Postgres RPC) + Vercel.
+Egységes Gyalogostiszti Felkészítés (EGYF) – szakasz fázis, írásbeli vizsga. Next.js (App Router) + Supabase (Postgres RPC) + Vercel.
 
 ## Működés
 - **Belépés:** a vizsgázó csak a nevét adja meg.

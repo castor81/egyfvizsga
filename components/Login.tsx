@@ -24,8 +24,8 @@ export default function Login({ onStart, resumeId, onResume }: { onStart: (p: Pa
       <div>
         <form className="glass-d login" onSubmit={go}>
           <div className="emblem"><i />Magyar Honvédség<i /></div>
-          <h1>Üdvözöljük a <em>vizsgán</em></h1>
-          <p className="sub">Egyéni gyalogos szakasz szintű – írásbeli teszt. Kérjük, adja meg a nevét a kezdéshez.</p>
+          <h1>Egységes <em>Gyalogostiszti</em> Felkészítés</h1>
+          <p className="sub">EGYF – szakasz fázis, írásbeli vizsga. Kérjük, adja meg a nevét a kezdéshez.</p>
           <label className="lbl" htmlFor="nm">Név</label>
           <div className="field">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></svg>

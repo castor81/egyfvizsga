@@ -102,7 +102,7 @@ export async function exportPdf(attempts: Attempt[], qstats: QStat[], summary: S
   doc.addFileToVFS("DejaVuSans.ttf", reg); doc.addFont("DejaVuSans.ttf", "DejaVu", "normal");
   doc.addFileToVFS("DejaVuSans-Bold.ttf", bold); doc.addFont("DejaVuSans-Bold.ttf", "DejaVu", "bold");
   doc.setFont("DejaVu", "bold"); doc.setFontSize(17); doc.setTextColor(38, 42, 61);
-  doc.text("EGYF szakasz fázis – vizsgaeredmények", 14, 16);
+  doc.text("Egységes Gyalogostiszti Felkészítés (EGYF) – vizsgaeredmények", 14, 16);
   doc.setFont("DejaVu", "normal"); doc.setFontSize(9); doc.setTextColor(88, 88, 87);
   doc.text(`Exportálva: ${dt(new Date().toISOString())}   ·   Eredményességi szint: ${PASS_PERCENT}%   ·   v${APP_VERSION}`, 14, 22);
   const sum = [

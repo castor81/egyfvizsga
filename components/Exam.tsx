@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { rpc } from "@/lib/api";
 import type { Payload, Question } from "@/lib/types";
 import { QUESTION_COUNT, STAMP } from "@/lib/config";
-import { dur } from "@/lib/format";
 
 type Answers = Record<string, number[]>;
 
@@ -27,10 +26,7 @@ export default function Exam({ p, onFinished }: { p: Payload; onFinished: (r: Pa
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [save, setSave] = useState<"ok" | "saving" | "err">("ok");
-  const [now, setNow] = useState(() => Date.now());
   const first = useRef(true);
-
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
 
   // automatikus mentés
   useEffect(() => {
@@ -53,7 +49,6 @@ export default function Exam({ p, onFinished }: { p: Payload; onFinished: (r: Pa
   const atSummary = pos >= queue.length;
   const q = atSummary ? null : qmap.get(queue[pos])!;
   const numOf = (id: number) => p.questions.findIndex((x) => x.id === id) + 1;
-  const elapsed = Math.max(0, Math.floor((now - new Date(p.started_at).getTime()) / 1000));
 
   function pick(qq: Question, i: number) {
     setAnswers((a) => {
@@ -105,7 +100,6 @@ export default function Exam({ p, onFinished }: { p: Payload; onFinished: (r: Pa
           <span style={{ width: 8, height: 8, borderRadius: 9, background: save === "ok" ? "#585f35" : save === "saving" ? "#b5850f" : "#a43b26" }} />
           {save === "ok" ? "Mentve" : save === "saving" ? "Mentés…" : "Mentési hiba – újrapróbáljuk"}
         </span>
-        <span className="pill pill-d">⏱ {dur(elapsed)}</span>
       </div>
 
       <div className="statbar">

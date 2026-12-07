@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EGYF szakasz fázis – vizsga",
-  description: "Egyéni gyalogos szakasz szintű – online tesztfelület",
+  title: "Egységes Gyalogostiszti Felkészítés – vizsga",
+  description: "Egységes Gyalogostiszti Felkészítés (EGYF) – szakasz fázis, online vizsga",
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#e4dfca" };

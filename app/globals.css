@@ -56,7 +56,7 @@ a{color:inherit}
 .login::before,.login::after{content:"";position:absolute;width:72px;height:72px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px)}
 .login::before{left:-18px;top:-18px;border-radius:18px;clip-path:polygon(0 0,100% 0,0 100%)}
 .login::after{right:-18px;bottom:-18px;border-radius:18px;clip-path:polygon(100% 0,100% 100%,0 100%)}
-.login h1{font-size:34px;margin-bottom:6px}
+.login h1{font-size:31px;line-height:1.15;margin-bottom:10px}
 .login h1 em{font-style:normal;color:#e3b341}
 .login p.sub{margin:0 0 26px;color:#c9c5b4;font-size:13.5px}
 .emblem{display:flex;align-items:center;gap:10px;margin-bottom:22px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#d9d3b4;font-weight:600}
