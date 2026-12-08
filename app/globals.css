@@ -196,3 +196,29 @@ table.t tr.row:hover td{background:rgba(255,255,255,.55);cursor:pointer}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
 .empty{padding:40px;text-align:center;color:var(--gray-d)}
 @media print{.bg,.pattern{display:none}}
+
+/* ===== Katonai idézetek az üres terekben ===== */
+.qf-stack,.qf{position:fixed;z-index:0;pointer-events:none;display:none}
+.qf-stack{left:560px;right:5vw;top:0;bottom:0;flex-direction:column;justify-content:center;gap:clamp(28px,6vh,64px);padding:60px 0}
+.qf{top:0;bottom:0;align-items:center;justify-content:center}
+.qf-l{left:2.5vw;width:calc((100vw - 700px)/2 - 3.5vw)}
+.qf-r{right:2.5vw;width:calc((100vw - 700px)/2 - 3.5vw)}
+.qf-stack figure,.qf figure{margin:0;position:relative;animation:qfin 1.6s ease both}
+.qf-item.i1{margin-left:8%}.qf-item.i2{margin-left:2%}
+.qf-stack .qm,.qf .qm{position:absolute;left:-.08em;top:-.55em;font:700 88px/1 'Playfair Display',Georgia,serif;opacity:.55;color:#b5850f}
+.qf-stack .la{font:italic 600 clamp(26px,2.5vw,40px)/1.2 'Playfair Display',Georgia,serif;margin:0 0 6px;letter-spacing:.005em}
+.qf-stack blockquote,.qf blockquote{margin:0;font:italic 600 clamp(19px,1.7vw,27px)/1.4 'Playfair Display',Georgia,serif}
+.qf-stack .la+blockquote,.qf .la+blockquote{font-size:clamp(15px,1.15vw,18px);font-style:normal;font-family:'Montserrat',sans-serif;font-weight:500;opacity:.85}
+.qf figcaption,.qf-stack figcaption{margin-top:10px;font:600 12px 'Montserrat',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.qf .la{font:italic 600 22px/1.25 'Playfair Display',Georgia,serif;margin-bottom:6px}
+.qf blockquote{font-size:18px}
+.qf-stack.light,.qf.light{color:#3d3a2a}.qf-stack.light figcaption,.qf.light figcaption{color:#7a6a2c}
+.qf-stack.dark,.qf.dark{color:#f2eee0}.qf-stack.dark figcaption,.qf.dark figcaption{color:#e3b341}
+.qf-stack.dark .qm,.qf.dark .qm{color:#e3b341;opacity:.5}
+.qf-stack.light blockquote,.qf-stack.light .la{text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.qf.dark{text-shadow:0 1px 8px rgba(0,0,0,.55)}
+@keyframes qfin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(min-width:1050px){.qf-stack{display:flex}}
+@media(min-width:1200px){.qf{display:flex}}
+@media print{.qf,.qf-stack{display:none!important}}
+.qf-stack figure{max-width:760px}

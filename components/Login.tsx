@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import QuoteField from "@/components/QuoteField";
 import { rpc } from "@/lib/api";
 import type { Payload } from "@/lib/types";
 import { EXAM, EXAM_LABEL, QUESTION_COUNT, STAMP } from "@/lib/config";
@@ -21,6 +22,7 @@ export default function Login({ onStart, resumeId, onResume }: { onStart: (p: Pa
   }
   return (
     <div className="login-wrap">
+      <QuoteField />
       <div>
         <form className="glass-d login" onSubmit={go}>
           <div className="emblem"><i />Magyar Honvédség<i /></div>
@@ -34,7 +36,6 @@ export default function Login({ onStart, resumeId, onResume }: { onStart: (p: Pa
           </div>
           <div className="err" role="alert">{err}</div>
           <button className="btn btn-gold" style={{ width: "100%", marginTop: 6 }} disabled={busy}>{busy ? "Teszt előkészítése…" : "Teszt indítása →"}</button>
-          {resumeId && <button type="button" className="btn btn-ghost resume" onClick={onResume}>Korábbi teszt megnyitása</button>}
           <p className="hint">A rendszer {QUESTION_COUNT} véletlenszerűen kiválasztott kérdést ad. Ha egy kérdésre nem tudja a választ, elhalaszthatja: a teszt végén újra előkerül. Az eredmény és a helyes megoldások a teszt befejezése után láthatók.</p>
         </form>
         <div className="footer" style={{ color: "#585857" }}>{STAMP}</div>
