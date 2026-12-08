@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { rpc } from "@/lib/api";
 import type { Payload } from "@/lib/types";
-import { QUESTION_COUNT, STAMP } from "@/lib/config";
+import { EXAM, EXAM_LABEL, QUESTION_COUNT, STAMP } from "@/lib/config";
 
 export default function Login({ onStart, resumeId, onResume }: { onStart: (p: Payload) => void; resumeId: string | null; onResume: () => void }) {
   const [name, setName] = useState("");
@@ -14,7 +14,7 @@ export default function Login({ onStart, resumeId, onResume }: { onStart: (p: Pa
     if (n.length < 2) { setErr("Kérjük, adja meg a teljes nevét."); return; }
     setBusy(true); setErr("");
     try {
-      const p = await rpc<Payload>("egyf_start", { p_name: n });
+      const p = await rpc<Payload>("egyf_start_exam", { p_name: n, p_exam: EXAM });
       localStorage.setItem("egyf_attempt", p.attempt_id);
       onStart(p);
     } catch (x: any) { setErr(x.message || "Nem sikerült elindítani a tesztet."); setBusy(false); }
@@ -25,7 +25,7 @@ export default function Login({ onStart, resumeId, onResume }: { onStart: (p: Pa
         <form className="glass-d login" onSubmit={go}>
           <div className="emblem"><i />Magyar Honvédség<i /></div>
           <h1>Egységes <em>Gyalogostiszti</em> Felkészítés</h1>
-          <p className="sub">EGYF – szakasz fázis, írásbeli vizsga. Kérjük, adja meg a nevét a kezdéshez.</p>
+          <p className="sub">EGYF – {EXAM_LABEL}, írásbeli vizsga. Kérjük, adja meg a nevét a kezdéshez.</p>
           <label className="lbl" htmlFor="nm">Név</label>
           <div className="field">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></svg>

@@ -2,12 +2,28 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { rpc } from "@/lib/api";
 import type { Attempt, QStat, ReviewItem, Summary } from "@/lib/types";
-import { PASS_PERCENT, STAMP } from "@/lib/config";
+import { EXAMS, PASS_PERCENT, STAMP } from "@/lib/config";
 import { dt, dur, pct, pts } from "@/lib/format";
 import Review from "@/components/Review";
 
 type Data = { attempts: Attempt[]; summary: Summary; qstats: QStat[] };
-type SortKey = "name" | "started_at" | "duration_s" | "score" | "percent";
+type SortKey = "name" | "exam" | "started_at" | "duration_s" | "score" | "percent";
+
+const examName = (e: string | null | undefined) => (e && EXAMS[e]) || e || "–";
+function summarize(a: Attempt[]): Summary {
+  const fin = a.filter((x) => x.status === "finished" && x.percent != null);
+  const avg = (v: number[]) => (v.length ? v.reduce((s, x) => s + x, 0) / v.length : null);
+  const r1 = (n: number | null) => (n == null ? null : Math.round(n * 10) / 10);
+  const pc = fin.map((x) => x.percent as number);
+  const du = fin.filter((x) => x.duration_s != null).map((x) => x.duration_s as number);
+  return {
+    total: a.length, finished: a.filter((x) => x.status === "finished").length,
+    in_progress: a.filter((x) => x.status !== "finished").length,
+    passed: fin.filter((x) => x.passed).length, failed: fin.filter((x) => !x.passed).length,
+    avg_percent: r1(avg(pc)), best_percent: pc.length ? Math.max(...pc) : null, worst_percent: pc.length ? Math.min(...pc) : null,
+    avg_duration_s: du.length ? Math.round(avg(du) as number) : null,
+  };
+}
 
 export default function Master() {
   const [pin, setPin] = useState("");
@@ -18,6 +34,7 @@ export default function Master() {
   const [tab, setTab] = useState<"res" | "q">("res");
   const [qs, setQs] = useState("");
   const [fs, setFs] = useState<"all" | "ok" | "no" | "prog">("all");
+  const [ex, setEx] = useState<string>("all");
   const [sort, setSort] = useState<{ k: SortKey; d: 1 | -1 }>({ k: "started_at", d: -1 });
   const [detail, setDetail] = useState<null | { name: string; started_at: string; finished_at: string | null; review: ReviewItem[]; score: number; max: number; percent: number } | "loading" | "none">(null);
   const [exporting, setExporting] = useState("");
@@ -39,10 +56,15 @@ export default function Master() {
 
   useEffect(() => { try { const p = sessionStorage.getItem("egyf_pin"); if (p) load(p); } catch {} }, [load]);
 
+  const byExam = useMemo(() => (data ? data.attempts.filter((x) => ex === "all" || x.exam === ex) : []), [data, ex]);
+  const qstatsF = useMemo(() => (data ? data.qstats.filter((x) => ex === "all" || x.exam === ex) : []), [data, ex]);
+  const sum = useMemo(() => summarize(byExam), [byExam]);
+  const examKeys = useMemo(() => Array.from(new Set([...Object.keys(EXAMS), ...(data ? data.attempts.map((x) => x.exam) : [])])), [data]);
+
   const rows = useMemo(() => {
     if (!data) return [];
     const q = qs.trim().toLowerCase();
-    let a = data.attempts.filter((x) => (!q || x.name.toLowerCase().includes(q)) &&
+    let a = byExam.filter((x) => (!q || x.name.toLowerCase().includes(q)) &&
       (fs === "all" || (fs === "prog" ? x.status !== "finished" : x.status === "finished" && (fs === "ok" ? x.passed : !x.passed))));
     const { k, d } = sort;
     a = [...a].sort((x, y) => {
@@ -51,7 +73,7 @@ export default function Master() {
       return (typeof A === "string" ? A.localeCompare(B, "hu") : A - B) * d;
     });
     return a;
-  }, [data, qs, fs, sort]);
+  }, [data, byExam, qs, fs, sort]);
 
   async function open(a: Attempt) {
     if (!authPin) return;
@@ -68,8 +90,9 @@ export default function Master() {
     setExporting(kind);
     try {
       const m = await import("@/lib/exporters");
-      if (kind === "xlsx") await m.exportXlsx(data.attempts, data.qstats, data.summary);
-      else await m.exportPdf(data.attempts, data.qstats, data.summary);
+      const lab = ex === "all" ? "Minden vizsgatípus" : examName(ex);
+      if (kind === "xlsx") await m.exportXlsx(byExam, qstatsF, sum, lab, ex);
+      else await m.exportPdf(byExam, qstatsF, sum, lab, ex);
     } catch (x: any) { setErr("Az export nem sikerült: " + (x.message || x)); }
     setExporting("");
   }
@@ -98,15 +121,15 @@ export default function Master() {
     );
   }
 
-  const s = data.summary;
+  const s = sum;
   return (
     <div className="wrap">
       <div className="topbar">
-        <div className="brandpill">EGYF vizsga · Master</div>
+        <div className="brandpill">EGYF · Master</div>
         <div className="grow" />
         <button className="btn btn-ghost btn-sm" onClick={() => authPin && load(authPin)} disabled={busy}>{busy ? "Frissítés…" : "↻ Frissítés"}</button>
-        <button className="btn btn-gold btn-sm" onClick={() => exp("xlsx")} disabled={!!exporting || !data.attempts.length}>{exporting === "xlsx" ? "Készül…" : "⬇ Excel (.xlsx)"}</button>
-        <button className="btn btn-dark btn-sm" onClick={() => exp("pdf")} disabled={!!exporting || !data.attempts.length}>{exporting === "pdf" ? "Készül…" : "⬇ PDF"}</button>
+        <button className="btn btn-gold btn-sm" onClick={() => exp("xlsx")} disabled={!!exporting || !byExam.length}>{exporting === "xlsx" ? "Készül…" : "⬇ Excel (.xlsx)"}</button>
+        <button className="btn btn-dark btn-sm" onClick={() => exp("pdf")} disabled={!!exporting || !byExam.length}>{exporting === "pdf" ? "Készül…" : "⬇ PDF"}</button>
         <button className="btn btn-ghost btn-sm" onClick={() => { try { sessionStorage.removeItem("egyf_pin"); } catch {} setAuthPin(null); setData(null); setPin(""); }}>Kilépés</button>
       </div>
       {err && <div className="glass" style={{ padding: 12, marginBottom: 12, color: "var(--red)" }}>{err}</div>}
@@ -120,8 +143,15 @@ export default function Master() {
         <div className="glass kpi"><small>Átlagos időtartam</small><b>{dur(s.avg_duration_s)}</b></div>
       </div>
 
+      <div className="tabs" style={{ marginBottom: 8 }}>
+        <span style={{ alignSelf: "center", fontSize: 13, color: "var(--gray-d)", marginRight: 4 }}>Vizsgatípus:</span>
+        <button className={`fbtn ${ex === "all" ? "on" : ""}`} onClick={() => setEx("all")}>Mind ({data.attempts.length})</button>
+        {examKeys.map((k) => (
+          <button key={k} className={`fbtn ${ex === k ? "on" : ""}`} onClick={() => setEx(k)}>{examName(k)} ({data.attempts.filter((x) => x.exam === k).length})</button>
+        ))}
+      </div>
       <div className="tabs">
-        <button className={`fbtn ${tab === "res" ? "on" : ""}`} onClick={() => setTab("res")}>Eredmények ({data.attempts.length})</button>
+        <button className={`fbtn ${tab === "res" ? "on" : ""}`} onClick={() => setTab("res")}>Eredmények ({byExam.length})</button>
         <button className={`fbtn ${tab === "q" ? "on" : ""}`} onClick={() => setTab("q")}>Kérdésstatisztika</button>
       </div>
 
@@ -137,11 +167,11 @@ export default function Master() {
           {rows.length === 0 ? <div className="empty">Nincs megjeleníthető eredmény.</div> : (
             <div className="tablewrap">
               <table className="t">
-                <thead><tr><th>#</th>{th("name", "Név")}{th("started_at", "Kezdés")}<th>Befejezés</th>{th("duration_s", "Idő")}<th>Megv.</th>{th("score", "Pont")}{th("percent", "Eredmény")}<th>Minősítés</th></tr></thead>
+                <thead><tr><th>#</th>{th("name", "Név")}{th("exam", "Vizsga")}{th("started_at", "Kezdés")}<th>Befejezés</th>{th("duration_s", "Idő")}<th>Megv.</th>{th("score", "Pont")}{th("percent", "Eredmény")}<th>Minősítés</th></tr></thead>
                 <tbody>
                   {rows.map((a, i) => (
                     <tr className="row" key={a.id} onClick={() => open(a)}>
-                      <td>{i + 1}</td><td><b>{a.name}</b></td><td>{dt(a.started_at)}</td><td>{dt(a.finished_at)}</td>
+                      <td>{i + 1}</td><td><b>{a.name}</b></td><td>{examName(a.exam)}</td><td>{dt(a.started_at)}</td><td>{dt(a.finished_at)}</td>
                       <td>{dur(a.duration_s)}</td><td>{a.answered}/40</td>
                       <td>{a.score == null ? "–" : `${pts(a.score)} / ${pts(a.max_score)}`}</td>
                       <td><b>{pct(a.percent)}</b></td>
@@ -156,11 +186,11 @@ export default function Master() {
         </div>
       ) : (
         <div className="glass" style={{ padding: 18 }}>
-          {data.qstats.length === 0 ? <div className="empty">Még nincs befejezett teszt.</div> : (
+          {qstatsF.length === 0 ? <div className="empty">Még nincs befejezett teszt.</div> : (
             <div className="tablewrap"><table className="t">
-              <thead><tr><th>Sz.</th><th>Kérdés</th><th>Feltett</th><th>Átlagos teljesítmény</th></tr></thead>
-              <tbody>{data.qstats.map((x) => (
-                <tr key={x.id}><td>{x.id}</td><td style={{ whiteSpace: "normal", minWidth: 360 }}>{x.text.replace(/\n/g, " ")}</td><td>{x.asked}</td>
+              <thead><tr><th>Sz.</th><th>Vizsga</th><th>Fejezet</th><th>Kérdés</th><th>Feltett</th><th>Átlagos teljesítmény</th></tr></thead>
+              <tbody>{qstatsF.map((x) => (
+                <tr key={x.id}><td>{x.id}</td><td>{examName(x.exam)}</td><td style={{ whiteSpace: "normal" }}>{x.chapter || "–"}</td><td style={{ whiteSpace: "normal", minWidth: 360 }}>{x.text.replace(/\n/g, " ")}</td><td>{x.asked}</td>
                   <td><b style={{ color: x.pct < PASS_PERCENT ? "var(--red)" : "var(--green)" }}>{pct(x.pct)}</b></td></tr>))}
               </tbody></table></div>
           )}

@@ -13,11 +13,11 @@ export type Payload = {
   answers: Record<string, number[]>; postponed: any; questions: Question[]; result: Result | null;
 };
 export type Attempt = {
-  id: string; name: string; status: "in_progress" | "finished"; started_at: string; finished_at: string | null;
+  id: string; name: string; exam: string; status: "in_progress" | "finished"; started_at: string; finished_at: string | null;
   duration_s: number | null; score: number | null; max_score: number | null; percent: number | null;
   passed: boolean | null; answered: number;
 };
-export type QStat = { id: number; text: string; type: QType; asked: number; pct: number };
+export type QStat = { id: number; text: string; type: QType; exam: string | null; chapter: string | null; asked: number; pct: number };
 export type Summary = {
   total: number; finished: number; in_progress: number; passed: number; failed: number;
   avg_percent: number | null; best_percent: number | null; worst_percent: number | null; avg_duration_s: number | null;

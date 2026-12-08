@@ -1,6 +1,6 @@
 "use client";
 import type { Payload } from "@/lib/types";
-import { PASS_PERCENT } from "@/lib/config";
+import { EXAM_LABEL, PASS_PERCENT } from "@/lib/config";
 import { pct, pts } from "@/lib/format";
 import Review from "./Review";
 
@@ -16,7 +16,7 @@ export default function ResultView({ p, onNew }: { p: Payload; onNew: () => void
   return (
     <div className="wrap">
       <div className="topbar">
-        <div className="brandpill">EGYF vizsga</div>
+        <div className="brandpill">EGYF · {EXAM_LABEL}</div>
         <span className="pill">{p.name}</span>
         <div className="grow" />
         <button className="btn btn-dark btn-sm" onClick={onNew}>Kilépés</button>

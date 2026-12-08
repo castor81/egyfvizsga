@@ -22,3 +22,7 @@ A válaszkulcs és a pontozás az adatbázisban marad (`SECURITY DEFINER` RPC-k)
 Forrás: a javított DOCX kérdésbank (a zöld kiemelésű válaszok a helyesek); a válaszkulcs csak az adatbázisban van.
 
 Verzió: 1.0.0 · 2026-12-07
+
+
+## v1.1 – több vizsgatípus
+Az adatbázis (Supabase) közös a *szakasz fázis* és a *raj fázis* vizsgához: a `egyf_questions` és `egyf_attempts` táblákban `exam` oszlop jelzi a típust (`szakasz` / `raj`), a kérdéseknél `chapter` a fejezet. A 40 kérdés fejezetenként arányosan (legnagyobb maradék módszerrel) kerül kiválasztásra, majd összekeverésre (`egyf_start_exam`). A master felület (`/master`) vizsgatípus szerint szűr, az exportok a szűrést követik. Migráció: `supabase/migration_v1.1_exam_types.sql`. A példány típusát a `lib/config.ts` `EXAM` állandója adja.

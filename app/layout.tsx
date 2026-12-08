@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { EXAM_LABEL, PROGRAM } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: "Egységes Gyalogostiszti Felkészítés – vizsga",
-  description: "Egységes Gyalogostiszti Felkészítés (EGYF) – szakasz fázis, online vizsga",
+  title: `${PROGRAM} (${EXAM_LABEL}) vizsga`,
+  description: `${PROGRAM} (EGYF) – ${EXAM_LABEL}, online vizsga`,
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#e4dfca" };

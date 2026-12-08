@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { rpc } from "@/lib/api";
 import type { Payload, Question } from "@/lib/types";
-import { QUESTION_COUNT, STAMP } from "@/lib/config";
+import { EXAM_LABEL, QUESTION_COUNT, STAMP } from "@/lib/config";
 
 type Answers = Record<string, number[]>;
 
@@ -93,7 +93,7 @@ export default function Exam({ p, onFinished }: { p: Payload; onFinished: (r: Pa
   return (
     <div className="wrap">
       <div className="topbar">
-        <div className="brandpill">EGYF vizsga</div>
+        <div className="brandpill">EGYF · {EXAM_LABEL}</div>
         <span className="pill">{p.name}</span>
         <div className="grow" />
         <span className="pill" title="Mentés állapota" style={{ opacity: .85 }}>
