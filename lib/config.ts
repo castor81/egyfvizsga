@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.1.1";
+export const APP_VERSION = "1.1.2";
 export const APP_DATE = "2026-12-08";
 export const PASS_PERCENT = 61;
 export const QUESTION_COUNT = 40;
